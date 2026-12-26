@@ -31,6 +31,7 @@ jobs:
           cp -r dist/* app/src/main/assets/
           ICON=$(find public src -name "*.png" | head -1)
           if [ -n "$ICON" ]; then cp "$ICON" app/src/main/res/mipmap-xxxhdpi/ic_launcher.png; else python3 -c "import base64;open('app/src/main/res/mipmap-xxxhdpi/ic_launcher.png','wb').write(base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII='))"; fi
+          printf 'android.useAndroidX=true\nandroid.enableJetifier=true\n' > gradle.properties
           cat > settings.gradle <<'EOF2'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
