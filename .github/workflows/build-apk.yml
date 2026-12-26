@@ -53,6 +53,7 @@ jobs:
                   versionName "1.0"
               }
           }
+          dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
           EOF2
           cat > app/src/main/AndroidManifest.xml <<'EOF2'
           <?xml version="1.0" encoding="utf-8"?>
@@ -71,10 +72,14 @@ jobs:
           cat > app/src/main/java/com/mirause/kumocafe/MainActivity.java <<'EOF2'
           package com.mirause.kumocafe;
           import android.app.Activity;
+          import android.net.Uri;
           import android.os.Bundle;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import androidx.webkit.WebViewAssetLoader;
           public class MainActivity extends Activity {
               private WebView webView;
               @Override protected void onCreate(Bundle savedInstanceState) {
@@ -83,11 +88,17 @@ jobs:
                   WebSettings s = webView.getSettings();
                   s.setJavaScriptEnabled(true);
                   s.setDomStorageEnabled(true);
-                  s.setAllowFileAccess(true);
                   s.setMediaPlaybackRequiresUserGesture(false);
-                  webView.setWebViewClient(new WebViewClient());
+                  final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                      .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                      .build();
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                          return loader.shouldInterceptRequest(request.getUrl());
+                      }
+                  });
                   setContentView(webView);
-                  webView.loadUrl("file:///android_asset/index.html");
+                  webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
               }
               @Override public void onBackPressed() {
                   if (webView.canGoBack()) webView.goBack(); else super.onBackPressed();
